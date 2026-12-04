@@ -51,6 +51,7 @@ import { createAdminPaymentRouter } from '../modules/order/presentation/adminPay
 import { createAdminAnalyticsRouter, createAdminDashboardRouter, createAdminMoneyRouter, createSellerAnalyticsRouter, createSellerDashboardRouter } from '../modules/analytics/presentation/analytics.routes.js';
 import { createAdminBroadcastRouter } from '../modules/notification/presentation/broadcast.routes.js';
 import { createAdminChatRouter, createCustomerChatRouter } from '../modules/support/presentation/chat.routes.js';
+import { createAdminSellerChatRouter, createSellerChatRouter } from '../modules/support/presentation/sellerChat.routes.js';
 import { createAdminAriseRatingRouter, createCustomerAriseRatingRouter } from '../modules/support/presentation/ariseRating.routes.js';
 import { createAdminApprovalRouter } from '../modules/approval/presentation/approval.routes.js';
 import { createCustomerHelpRouter, createSellerSupportRouter } from '../modules/support/presentation/help.routes.js';
@@ -202,11 +203,13 @@ export function createRoutes() {
         ...(extras.brands.length ? [{ id: 'brand-spotlight', type: 'BRAND_SPOTLIGHT', status: 'READY', items: extras.brands }] : []),
         ...(feed.length ? [{ id: 'product-feed', type: 'PRODUCT_FEED', status: 'READY', items: feed }] : []),
       ];
+      // Trending products the customer app's search bar types out one by one.
+      const trendingSearches = feed.slice(0, 5).map((item) => item.name).filter(Boolean);
       res.json({
         data: {
           version: '1',
           generatedAt: new Date().toISOString(),
-          header: { searchPlaceholders: ['Search products'], brandTabs, categoryTabs: [await homeForYou(), ...tabs] },
+          header: { searchPlaceholders: trendingSearches.length ? trendingSearches : ['Search products'], brandTabs, categoryTabs: [await homeForYou(), ...tabs] },
           sections: arrangeHomeSections(built, layout),
         },
       });
@@ -307,6 +310,7 @@ export function createRoutes() {
   root.use('/api/admin/v1/cashback-rules', createAdminCashbackRouter());
   root.use('/api/admin/v1/reviews', createAdminReviewRouter());
   root.use('/api/admin/v1/chats', createAdminChatRouter());
+  root.use('/api/admin/v1/seller-chats', createAdminSellerChatRouter());
   root.use('/api/admin/v1/arise-ratings', createAdminAriseRatingRouter());
   root.use('/api/admin/v1/approvals', createAdminApprovalRouter());
   root.use('/api/admin/v1/abuse-reports', createAdminAbuseRouter());
@@ -343,6 +347,7 @@ export function createRoutes() {
   root.use('/api/seller/v1/customer-experience', createSellerReviewRouter());
   root.use('/api/seller/v1/settings', createSellerSettingsRouter());
   root.use('/api/seller/v1/support', createSellerSupportRouter());
+  root.use('/api/seller/v1/support', createSellerChatRouter());
   root.use('/api/seller/v1/catalog', createSellerCatalogRouter());
   root.use('/api/seller/v1/listings', createListingRouter());
   root.use('/api/seller/v1/inventory', createInventoryRouter());

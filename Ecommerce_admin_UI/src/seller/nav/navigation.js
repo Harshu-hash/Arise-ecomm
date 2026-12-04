@@ -78,6 +78,7 @@ export const NAV_GROUPS = [
     icon: 'customerService',
     items: [
       { label: 'Contact Support', path: '/support' },
+      { label: 'Chat with Admin', path: '/support/chat' },
     ],
   },
   {
