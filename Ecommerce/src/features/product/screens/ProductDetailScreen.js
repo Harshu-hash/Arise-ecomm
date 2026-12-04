@@ -368,8 +368,10 @@ const ProductDetailContent = ({ product, navigation, route }) => {
   };
 
   const onShare = () => {
+    const url = `arise://products/${product.id}`;
     Share.share({
-      message: `${product.brand} ${product.name} - ${formatINR(price)}`,
+      message: `${product.brand} ${product.name} - ${formatINR(price)}\n${url}`,
+      url: gallery[0] || product.image, // iOS attaches this as the shared image; Android ignores it
     }).catch(() => {});
   };
 

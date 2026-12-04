@@ -49,6 +49,7 @@ const SettlementsPage = lazy(() => import('@seller/features/finance/pages/Settle
 
 /* Support & account */
 const SupportPage = lazy(() => import('@seller/features/support/pages/SupportPage'));
+const ChatPage = lazy(() => import('@seller/features/support/pages/ChatPage'));
 const ProfilePage = lazy(() => import('@seller/features/settings/pages/ProfilePage'));
 const BankPickupPage = lazy(() => import('@seller/features/settings/pages/BankPickupPage'));
 const PickupAddressPage = lazy(() => import('@seller/features/settings/pages/PickupAddressPage'));
@@ -89,6 +90,7 @@ const ROUTES = [
 
   // Support & account
   { path: '/support', element: <SupportPage /> },
+  { path: '/support/chat', element: <ChatPage /> },
   { path: '/settings/profile', element: <ProfilePage /> },
   { path: '/settings/bank', element: <BankPickupPage /> },
   { path: '/settings/address', element: <PickupAddressPage /> },

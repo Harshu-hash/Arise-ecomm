@@ -113,12 +113,13 @@ export const notifyUnfulfillable = ({ customerId, sessionId, amountPaise }) => q
   });
 }, 'unfulfillable-order');
 
-/** A tax document was issued for the customer's order: an in-app notice (the invoice itself is downloaded from the order). */
-export const notifyInvoiceIssued = (order, invoice) => quietly(() => toCustomer(order, {
+/** A tax document was issued for the customer's order: an in-app notice and an email with the download link. */
+export const notifyInvoiceIssued = (order, invoice, link) => quietly(() => toCustomer(order, {
   category: CATEGORY.ORDER,
   key: `invoice:${invoice._id}`,
   title: invoice.docType === 'CREDIT_NOTE' ? 'Credit note issued' : 'Invoice ready',
   body: invoice.docType === 'CREDIT_NOTE' ? `Credit note ${invoice.number} was issued for order ${order.number}.` : `Your invoice ${invoice.number} for order ${order.number} is ready to download.`,
+  mail: { subject: `${invoice.docType === 'CREDIT_NOTE' ? 'Credit note' : 'Invoice'} ${invoice.number} for order ${order.number}`, lines: [`Download ${invoice.number} here (the link works for 7 days): ${link}`] },
 }), 'invoice');
 
 /** Emails the customer a download link for one document (an admin "resend"). */
@@ -127,7 +128,7 @@ export const emailInvoiceLink = (order, invoice, link) => quietly(() => toCustom
   key: `invoice-resend:${invoice._id}:${Date.now()}`,
   title: 'Your invoice',
   body: `Your ${invoice.docType === 'CREDIT_NOTE' ? 'credit note' : 'invoice'} ${invoice.number} for order ${order.number} is ready.`,
-  mail: { subject: `${invoice.docType === 'CREDIT_NOTE' ? 'Credit note' : 'Invoice'} ${invoice.number} for order ${order.number}`, lines: [`Download it here (the link works for 7 days): <a href="${link}">${invoice.number}</a>`] },
+  mail: { subject: `${invoice.docType === 'CREDIT_NOTE' ? 'Credit note' : 'Invoice'} ${invoice.number} for order ${order.number}`, lines: [`Download ${invoice.number} here (the link works for 7 days): ${link}`] },
 }), 'invoice-resend');
 
 /** A customer asked to return an item: the seller is told in their bell, with the time they have to decide. */

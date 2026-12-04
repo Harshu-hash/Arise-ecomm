@@ -365,6 +365,7 @@ export const PERMISSION_MODULES = [
       { key: 'macro', label: 'Macros', actions: crud([A.delete]) },
       { key: 'sla', label: 'SLA policies', actions: [A.view, A.edit] },
       { key: 'chat', label: 'Live chat', actions: [{ action: 'handle', label: 'Handle chats' }, { action: 'supervise', label: 'Supervise / take over' }] },
+      { key: 'sellerchat', label: 'Seller chat', actions: [{ action: 'handle', label: 'Handle seller chats' }] },
       { key: 'csat', label: 'CSAT & quality', actions: [A.view, A.export, { action: 'review', label: 'QA review' }] },
     ],
   },
