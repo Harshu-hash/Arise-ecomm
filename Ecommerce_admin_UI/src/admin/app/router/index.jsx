@@ -40,6 +40,7 @@ const ApprovalsPage = lazy(() => import('@admin/features/approvals/pages/Approva
 const ReviewsPage = lazy(() => import('@admin/features/reviews/pages/ReviewsPage'));
 const QaPage = lazy(() => import('@admin/features/reviews/pages/QaPage'));
 const LiveChatPage = lazy(() => import('@admin/features/support/pages/LiveChatPage'));
+const SellerChatPage = lazy(() => import('@admin/features/support/pages/SellerChatPage'));
 const AriseRatingsPage = lazy(() => import('@admin/features/support/pages/AriseRatingsPage'));
 
 /* Marketing & content */
@@ -139,6 +140,7 @@ const ROUTES = [
   { path: '/reviews', element: <ReviewsPage /> },
   { path: '/reviews/qa', element: <QaPage /> },
   { path: '/support/chat', element: <LiveChatPage /> },
+  { path: '/support/seller-chat', element: <SellerChatPage /> },
   { path: '/support/arise-ratings', element: <AriseRatingsPage /> },
   { path: '/admin/approvals', element: <ApprovalsPage /> },
 

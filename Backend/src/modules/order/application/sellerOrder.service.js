@@ -1,6 +1,6 @@
 import { AppError, NotFoundError } from '../../../shared/errors/AppError.js';
 import { getSettingsSection } from '../../admin/public/index.js';
-import { getCustomerContact, getSellerOwnerEmail } from '../../identity/public/index.js';
+import { getCustomerContact, getSellerOwnerEmail, getSellerPickupProfile } from '../../identity/public/index.js';
 import { env } from '../../../config/env.js';
 import { getShipmentsBySubOrder, mockReadyToShip, readyToShip } from '../../shipping/public/index.js';
 import { nextActionOf, SELLER_ACTIONS, STAGES, stageOf, SUB } from '../domain/services/orderStatus.js';
@@ -15,6 +15,10 @@ const PRE_SHIP = [SUB.CONFIRMED, SUB.ACCEPTED];
 const HOUR = 3_600_000;
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const failure = (status, code, message, details = null) => new AppError({ code, message, status, details });
+
+/** The parcel's name on Shiprocket: an order has one per seller, so the order number alone is not unique. */
+const parcelReference = (order, sub) => `${order.number}-${String(sub._id).slice(-4).toUpperCase()}`;
+const itemName = (item) => `${item.name}${item.variantLabel && item.variantLabel !== 'Standard' ? ` - ${item.variantLabel}` : ''}`;
 
 const maskPhone = (phone = '') => (phone.length > 4 ? `${'•'.repeat(phone.length - 4)}${phone.slice(-4)}` : phone);
 
@@ -148,6 +152,28 @@ export async function getSellerOrder(sellerId, subOrderId) {
   };
 }
 
+/** What goes on the parcel's printed label. Only a parcel with a tracking number that is still being shipped has one. */
+export async function getSellerShippingLabel(sellerId, subOrderId) {
+  const { order, sub } = await ownParcel(sellerId, subOrderId);
+  const shipment = (await getShipmentsBySubOrder([sub._id])).get(String(sub._id));
+  if (!shipment?.awb || [SUB.CONFIRMED, SUB.ACCEPTED, SUB.CANCELLED].includes(sub.status)) {
+    throw failure(409, 'LABEL_NOT_READY', 'The label is available once the order is ready to ship.');
+  }
+  const [{ platformName }, profile] = await Promise.all([getSettingsSection('general'), getSellerPickupProfile(sellerId)]);
+  return {
+    platformName,
+    reference: parcelReference(order, sub),
+    placedAt: order.placedAt,
+    awb: shipment.awb,
+    courierName: shipment.courierName,
+    trackingUrl: `https://shiprocket.co/tracking/${encodeURIComponent(shipment.awb)}`,
+    collectPaise: sub.codDuePaise,
+    to: order.address,
+    seller: { name: sub.sellerName ?? profile?.storeName, ...profile?.location },
+    items: sub.items.map((item) => ({ name: itemName(item), quantity: item.quantity })),
+  };
+}
+
 /* --------------------------------------------------------------------------------------------------- actions */
 
 const notNow = (action, status) => failure(409, 'ILLEGAL_TRANSITION', `This order is ${status} and cannot be ${action === 'confirm' ? 'accepted' : 'made ready to ship'} now.`);
@@ -177,11 +203,11 @@ export async function readyToShipSubOrder(sellerId, subOrderId, auth) {
       orderId: order._id,
       subOrderId: sub._id,
       sellerId: String(sellerId),
-      reference: `${order.number}-${String(sub._id).slice(-4).toUpperCase()}`,
+      reference: parcelReference(order, sub),
       placedAt: order.placedAt,
       collectPaise: sub.codDuePaise > 0 ? sub.codDuePaise : null,
       customer: { name: order.address.name, phone: order.address.phone, email: billingEmail ?? 'no-reply@arise.local', address: order.address.line, city: order.address.city, state: order.address.state, pincode: order.address.pincode },
-      items: sub.items.map((item) => ({ name: `${item.name}${item.variantLabel && item.variantLabel !== 'Standard' ? ` - ${item.variantLabel}` : ''}`, variantId: item.variantId, quantity: item.quantity, pricePaise: item.unitPricePaise - Math.floor(item.discountPaise / item.quantity) })),
+      items: sub.items.map((item) => ({ name: itemName(item), variantId: item.variantId, quantity: item.quantity, pricePaise: item.unitPricePaise - Math.floor(item.discountPaise / item.quantity) })),
     });
     // The courier may already have reported progress while we were finishing; only move a parcel still waiting on the seller.
     await moveSubOrder({ orderId: order._id, subOrderId: sub._id, to: SUB.READY_TO_SHIP, from: SELLER_ACTIONS['ready-to-ship'], actor: actorOf('SELLER', auth.userId) });

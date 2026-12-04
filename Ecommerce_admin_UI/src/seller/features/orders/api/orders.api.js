@@ -16,6 +16,7 @@ export const ordersApi = {
       })
       .then((r) => r.data),
   printInvoices: (ids) => http.post('/orders/invoices/print', { ids }, { responseType: 'blob' }).then((response) => response.data),
+  shippingLabel: (id) => http.get(`/orders/${id}/shipping-label`, { responseType: 'blob' }).then((response) => response.data),
   createPackages: (id, packages) =>
     api.post(`/orders/${id}/packages`, { packages }).then((r) => r.data),
   split: (id, itemIds) => api.post(`/orders/${id}/split`, { itemIds }).then((r) => r.data),

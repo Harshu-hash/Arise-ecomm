@@ -1,4 +1,4 @@
-import { ClockCircleOutlined } from '@ant-design/icons';
+import { ClockCircleOutlined, PrinterOutlined } from '@ant-design/icons';
 import { Avatar, Button, Flex, Space, Tag, Tooltip, Typography } from 'antd';
 import DateText from '@ui/components/DateText';
 import MoneyText from '@ui/components/MoneyText';
@@ -6,7 +6,7 @@ import StatusTag from '@ui/components/StatusTag';
 import { ACTION_LABELS } from './api/orders.api';
 
 /** Columns for the seller's orders table; `onAction` runs the row's next step. */
-export function makeOrderColumns({ onAction, pendingId }) {
+export function makeOrderColumns({ onAction, onPrintLabel, pendingId }) {
   return [
     {
       key: 'orderId',
@@ -113,6 +113,20 @@ export function makeOrderColumns({ onAction, pendingId }) {
                 By Arise
               </Tag>
             </Tooltip>
+          );
+        }
+        if (row.status === 'READY_TO_SHIP' && row.awb) {
+          return (
+            <Button
+              size="small"
+              icon={<PrinterOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                onPrintLabel(row);
+              }}
+            >
+              Print label
+            </Button>
           );
         }
         if (!row.nextAction) return <Typography.Text type="secondary">—</Typography.Text>;

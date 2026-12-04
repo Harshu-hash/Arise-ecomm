@@ -29,12 +29,13 @@ export const BRAND_TABS = [
   },
 ];
 
+// Trending searches, cycled continuously by AnimatedSearchPlaceholder in the home header.
 export const SEARCH_PLACEHOLDERS = [
-  'Search for products, brands and more',
-  'Try "wireless earbuds"',
-  'Try "women\'s sneakers"',
-  'Try "smart watches"',
-  'Try "men\'s casual shirts"',
+  'Search "Helmets"',
+  'Search "Waist bags"',
+  'Search "Drools, Pedigree"',
+  'Search "Pet food"',
+  'Search "wireless earbuds"',
 ];
 
 export const CATEGORY_TABS = [
