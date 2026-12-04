@@ -293,6 +293,7 @@ test('orders: checkout prices per seller, pays once, places one order, and cance
   assert.equal((await sellerCall(sellerB, 'GET', `/orders/${parcelId}`)).status, 404); // another seller's parcel is invisible
   assert.equal((await sellerCall(sellerB, 'POST', `/orders/${parcelId}/confirm`)).status, 404);
   assert.equal((await sellerCall(sellerA, 'POST', `/orders/${parcelId}/ready-to-ship`)).body.error.code, 'ILLEGAL_TRANSITION'); // accept first
+  assert.equal((await sellerCall(sellerA, 'GET', `/orders/${parcelId}/shipping-label`)).body.error.code, 'LABEL_NOT_READY'); // no tracking number yet
 
   const accepted = await sellerCall(sellerA, 'POST', `/orders/${parcelId}/confirm`);
   assert.deepEqual([accepted.body.data.status, accepted.body.data.nextAction], ['ACCEPTED', 'ready-to-ship']);
@@ -311,6 +312,10 @@ test('orders: checkout prices per seller, pays once, places one order, and cance
   assert.deepEqual(shiprocket.calls.reduce((counts, name) => ({ ...counts, [name]: (counts[name] ?? 0) + 1 }), {}),
     { ensurePickupLocation: 1, createShipment: 1, assignAwb: 2, generateLabel: 1, requestPickup: 1 }); // created once, however many clicks
   assert.equal((await sellerCall(sellerA, 'GET', `/orders/${parcelId}`)).body.data.documents[0].type, 'SHIPPING_LABEL');
+  const labelPdf = await fetch(`http://127.0.0.1:${server.address().port}/api/seller/v1/orders/${parcelId}/shipping-label`, { headers: { authorization: `Bearer ${signAccessToken({ sub: String(new mongoose.Types.ObjectId()), role: 'SELLER', sellerId: sellerA })}` } });
+  assert.deepEqual([labelPdf.status, labelPdf.headers.get('content-type')], [200, 'application/pdf']);
+  assert.equal(Buffer.from(await labelPdf.arrayBuffer()).subarray(0, 5).toString(), '%PDF-');
+  assert.equal((await sellerCall(sellerB, 'GET', `/orders/${parcelId}/shipping-label`)).status, 404); // it carries the customer's address
 
   // invoices: issued once at ready-to-ship (seller's goods invoice + Arise's platform-fee invoice), as a PDF, visible only to its owners
   const invoices = await Invoice.find({ orderId: single.order._id }).lean();

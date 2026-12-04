@@ -986,6 +986,23 @@ paths:
       operationId: getSellerSupportChannels
       x-permission: support.ticket.view
       responses: { '200': { description: Platform support phone, email and hours from Settings }, '401': { $ref: '#/components/responses/Error' } }
+  /support/chat:
+    get:
+      operationId: getSellerSupportChat
+      x-permission: support.ticket.view
+      responses: { '200': { description: The seller account's open chat with Arise support, or null data when none is open }, '401': { $ref: '#/components/responses/Error' } }
+  /support/chat/read:
+    post:
+      operationId: markSellerSupportChatRead
+      x-idempotent: true
+      x-permission: support.ticket.view
+      responses: { '200': { description: Clears the seller's unread count on the open chat } }
+  /support/chat/messages:
+    post:
+      operationId: sendSellerSupportChatMessage
+      x-idempotent: true
+      x-permission: support.ticket.reply
+      responses: { '201': { description: 'Sends text and/or up to 3 photo keys (from /uploads, purpose CHAT_ATTACHMENT); starts a chat when none is open' }, '409': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' } }
   /analytics/filters:
     get:
       operationId: getSellerAnalyticsFilters

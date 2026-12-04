@@ -14,6 +14,7 @@ import useUrlTableState from '@ui/hooks/useUrlTableState';
 import { ACTION_LABELS, orderKeys, ordersApi } from '../api/orders.api';
 import useRealtime from '@ui/hooks/useRealtime';
 import { makeOrderColumns } from '../orderColumns';
+import { printShippingLabel } from '../printShippingLabel';
 
 export default function OrdersPage() {
   const navigate = useNavigate();
@@ -62,6 +63,8 @@ export default function OrdersPage() {
 
   const columns = makeOrderColumns({
     onAction: (row, action) => actionMut.mutate({ id: row.id, action }),
+    onPrintLabel: (row) =>
+      printShippingLabel(row.id).catch(() => message.error('Could not print the label. Please try again.')),
     pendingId,
   });
 

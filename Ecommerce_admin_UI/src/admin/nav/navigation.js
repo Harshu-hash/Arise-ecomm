@@ -94,6 +94,7 @@ export const NAV_GROUPS = [
     icon: 'customerService',
     items: [
       { label: 'Live Chat', path: '/support/chat', resources: ['support.chat'] },
+      { label: 'Seller Chat', path: '/support/seller-chat', resources: ['support.sellerchat'] },
       { label: 'Arise ratings', path: '/support/arise-ratings', resources: ['support.csat'] },
       { label: 'Reviews & Q&A', path: '/reviews', resources: ['reviews.review', 'reviews.qa', 'reviews.abuse'] },
     ],

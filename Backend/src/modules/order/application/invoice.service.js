@@ -95,7 +95,7 @@ export async function issueInvoices(orderId, subOrderId) {
   const sub = order?.subOrders.id(subOrderId);
   if (!sub) throw new NotFoundError('Order not found.');
   const goods = await save(order, await compose(order, 'GOODS', sub));
-  if (goods.created) notifyInvoiceIssued(order, goods.doc);
+  if (goods.created) notifyInvoiceIssued(order, goods.doc, signedInvoiceUrl(goods.doc._id, 7 * 86_400));
   if (order.totals.platformFeePaise + (order.totals.codFeePaise ?? 0) > 0) await save(order, await compose(order, 'PLATFORM_FEE'));
   return goods.doc;
 }
@@ -134,7 +134,7 @@ export async function issueCreditNotes(orderId, cancelledSubIds, { withFee = fal
     const invoices = await Invoice.find({ orderId, docType: 'INVOICE', supersededBy: null, $or: [{ subOrderId: { $in: cancelledSubIds } }, ...(withFee ? [{ kind: 'PLATFORM_FEE' }] : [])] });
     for (const invoice of invoices) {
       const { doc, created } = await save(order, creditNoteSpec(invoice, reason, { goodsOnly }));
-      if (created) notifyInvoiceIssued(order, doc);
+      if (created) notifyInvoiceIssued(order, doc, signedInvoiceUrl(doc._id, 7 * 86_400));
     }
   } catch (err) {
     logger.error({ err, orderId: String(orderId) }, 'Could not issue credit notes for a cancellation');
@@ -157,7 +157,7 @@ export async function regenerateInvoice(invoiceId, reason) {
   const { doc } = await save(order, { ...spec, key: `${spec.key}:v${(await Invoice.countDocuments({ orderId: old.orderId, subOrderId: old.subOrderId, docType: 'INVOICE' })) + 1}` });
   old.supersededBy = doc._id;
   await old.save();
-  notifyInvoiceIssued(order, doc);
+  notifyInvoiceIssued(order, doc, signedInvoiceUrl(doc._id, 7 * 86_400));
   return doc;
 }
 
@@ -316,7 +316,7 @@ export async function issueReturnCreditNote(orderId, subOrderId, itemId, returnI
     const invoice = await Invoice.findOne({ orderId, subOrderId, docType: 'INVOICE', kind: 'GOODS', supersededBy: null });
     if (!invoice || line < 0) return;
     const { doc, created } = await save(order, creditNoteSpec(invoice, reason, { line, key: `CN:${invoice._id}:${returnId}` }));
-    if (created) notifyInvoiceIssued(order, doc);
+    if (created) notifyInvoiceIssued(order, doc, signedInvoiceUrl(doc._id, 7 * 86_400));
   } catch (err) {
     logger.error({ err, orderId: String(orderId), returnId: String(returnId) }, 'Could not issue the credit note for a return');
   }
