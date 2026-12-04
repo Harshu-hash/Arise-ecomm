@@ -128,7 +128,7 @@ const CartScreen = ({ navigation, route }) => {
         refreshControl={
           <RefreshControl
             refreshing={isFetching}
-            onRefresh={refetch}
+            onRefresh={() => isAuthenticated && refetch()} // the cart query is skipped for guests, so it has nothing to refetch
             colors={[COLORS.primary]}
             tintColor={COLORS.primary}
           />

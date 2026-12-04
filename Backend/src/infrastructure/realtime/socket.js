@@ -93,6 +93,14 @@ export function createSocketServer(httpServer) {
       if (claims.role === ROLES.CUSTOMER) emitTo(rooms.admin, 'chat:typing', { customerId: claims.sub });
       else if (claims.role === ROLES.ADMIN && /^[\w-]{1,64}$/.test(payload?.customerId ?? '')) emitTo(rooms.user(payload.customerId), 'chat:typing', {});
     });
+    // Same typing hint, for the seller<->admin chat: a seller's goes to the admins, an admin's goes to the named seller's room.
+    socket.on('sellerChat:typing', (payload) => {
+      const claims = socket.data.claims;
+      if (!claims || Date.now() - (socket.data.lastSellerTyping ?? 0) < 1000) return;
+      socket.data.lastSellerTyping = Date.now();
+      if ((claims.role === ROLES.SELLER || claims.role === ROLES.SELLER_STAFF) && claims.sellerId) emitTo(rooms.admin, 'sellerChat:typing', { sellerId: claims.sellerId });
+      else if (claims.role === ROLES.ADMIN && /^[\w-]{1,64}$/.test(payload?.sellerId ?? '')) emitTo(rooms.seller(payload.sellerId), 'sellerChat:typing', {});
+    });
     socket.on('error', (err) => logger.warn({ err }, 'Socket error'));
   });
 

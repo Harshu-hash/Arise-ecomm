@@ -1,4 +1,4 @@
-import { EnvironmentOutlined } from '@ant-design/icons';
+import { EnvironmentOutlined, PrinterOutlined } from '@ant-design/icons';
 /* eslint-disable max-lines */
 import {
   App,
@@ -33,6 +33,7 @@ import PageHeader from '@ui/components/PageHeader';
 import StatusTag from '@ui/components/StatusTag';
 import useRealtime from '@ui/hooks/useRealtime';
 import { ACTION_LABELS, orderKeys, ordersApi } from '../api/orders.api';
+import { printShippingLabel } from '../printShippingLabel';
 
 const FLOW_STEPS = [
   { key: 'confirm', title: 'Accept', status: 'CONFIRMED' },
@@ -146,7 +147,16 @@ export default function OrderDetailPage() {
     },
     onError: (e) => message.error(e?.message ?? 'Could not split this fulfilment.'),
   });
+  const labelMut = useMutation({
+    mutationFn: () => printShippingLabel(id),
+    onError: () => message.error('Could not print the label. Please try again.'),
+  });
   const download = async (document) => {
+    // Shiprocket's own label is a link on their server: open it there, so our sign-in token is never sent to it.
+    if (/^https?:/i.test(document.downloadUrl)) {
+      window.open(document.downloadUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
     try {
       const blob = await ordersApi.downloadDocument(document.downloadUrl);
       const url = URL.createObjectURL(blob);
@@ -166,6 +176,8 @@ export default function OrderDetailPage() {
   const isArise = data.fulfillmentType === 'ARISE';
   const isCancelled = data.stage === 'CANCELLED';
   const current = stepIndex(data.status);
+  const canPrintLabel =
+    !isArise && Boolean(data.awb) && !['CONFIRMED', 'ACCEPTED', 'CANCELLED'].includes(data.status);
 
   return (
     <Flex vertical gap={16}>
@@ -181,34 +193,46 @@ export default function OrderDetailPage() {
           </Space>
         }
         actions={
-          !isArise && !isCancelled && data.stage !== 'SHIPPED' && data.stage !== 'DELIVERED' ? (
-            <Space wrap>
-              <>
-                <Button danger onClick={() => setCancelOpen(true)}>
-                  Cancel order
-                </Button>
-              </>
-              {data.nextAction && (
+          <Space wrap>
+            {canPrintLabel && (
+              <Button
+                type="primary"
+                icon={<PrinterOutlined />}
+                loading={labelMut.isPending}
+                onClick={() => labelMut.mutate()}
+              >
+                Print label
+              </Button>
+            )}
+            {!isArise && !isCancelled && data.stage !== 'SHIPPED' && data.stage !== 'DELIVERED' && (
+              <Space wrap>
                 <>
-                  <Button
-                    type="primary"
-                    loading={actionMut.isPending}
-                    onClick={() => actionMut.mutate(data.nextAction)}
-                  >
-                    {ACTION_LABELS[data.nextAction]}
+                  <Button danger onClick={() => setCancelOpen(true)}>
+                    Cancel order
                   </Button>
-                  {import.meta.env.DEV && data.nextAction === 'ready-to-ship' && (
-                    <Button
-                      loading={actionMut.isPending}
-                      onClick={() => actionMut.mutate('mock-ready-to-ship')}
-                    >
-                      {ACTION_LABELS['mock-ready-to-ship']}
-                    </Button>
-                  )}
                 </>
-              )}
-            </Space>
-          ) : null
+                {data.nextAction && (
+                  <>
+                    <Button
+                      type="primary"
+                      loading={actionMut.isPending}
+                      onClick={() => actionMut.mutate(data.nextAction)}
+                    >
+                      {ACTION_LABELS[data.nextAction]}
+                    </Button>
+                    {import.meta.env.DEV && data.nextAction === 'ready-to-ship' && (
+                      <Button
+                        loading={actionMut.isPending}
+                        onClick={() => actionMut.mutate('mock-ready-to-ship')}
+                      >
+                        {ACTION_LABELS['mock-ready-to-ship']}
+                      </Button>
+                    )}
+                  </>
+                )}
+              </Space>
+            )}
+          </Space>
         }
       />
 

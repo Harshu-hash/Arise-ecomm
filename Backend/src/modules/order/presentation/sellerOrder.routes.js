@@ -7,9 +7,10 @@ import { validate } from '../../../shared/http/validate.js';
 import { authenticate, authorize } from '../../../shared/middleware/authenticate.js';
 import { sellerScope } from '../../../shared/policies/ownership.js';
 import { csvQuery, objectIdSchema, pageQuery } from '../../../shared/validators/common.js';
+import { writeShippingLabelPdf } from '../application/shippingLabel.pdf.js';
 import { STAGES, SUB } from '../domain/services/orderStatus.js';
 import { getSellerInvoice, getSellerInvoices, sendPdf } from '../application/invoice.service.js';
-import { bulkSellerAction, cancelSubOrder, confirmSubOrder, getSellerOrder, listSellerOrders, matchingParcelIds, mockReadyToShipSubOrder, readyToShipSubOrder } from '../application/sellerOrder.service.js';
+import { bulkSellerAction, cancelSubOrder, confirmSubOrder, getSellerOrder, getSellerShippingLabel, listSellerOrders, matchingParcelIds, mockReadyToShipSubOrder, readyToShipSubOrder } from '../application/sellerOrder.service.js';
 
 const listQuery = pageQuery.extend({
   sort: z.string().default('-placedAt'),
@@ -53,6 +54,11 @@ export function createSellerOrderRouter() {
   router.get('/:id', validate({ params: idParams }), route(async (req, res) => sendData(res, await getSellerOrder(sellerScope(req), req.params.id))));
   router.post('/invoices/print', validate({ body: printBody }), route(async (req, res) => sendPdf(res, await getSellerInvoices(sellerScope(req), req.body.ids))));
   router.get('/:id/invoice', validate({ params: idParams }), route(async (req, res) => sendPdf(res, await getSellerInvoice(sellerScope(req), { subOrderId: req.params.id }))));
+  router.get('/:id/shipping-label', validate({ params: idParams }), route(async (req, res) => {
+    const label = await getSellerShippingLabel(sellerScope(req), req.params.id);
+    res.type('application/pdf').attachment(`label-${label.reference}.pdf`);
+    return writeShippingLabelPdf(label, res);
+  }));
   // The panel's document centre asks for a tax invoice here; it already exists once the parcel is ready to ship (nothing is generated on demand).
   router.post('/:id/documents/:type', validate({ params: idParams.extend({ type: z.enum(['TAX_INVOICE', 'PACKING_SLIP', 'SHIPPING_LABEL', 'MANIFEST']) }) }), route(async (req, res) => {
     if (req.params.type !== 'TAX_INVOICE') throw new AppError({ code: 'DOCUMENT_NOT_READY', status: 409, message: 'That document is not available yet.' });
