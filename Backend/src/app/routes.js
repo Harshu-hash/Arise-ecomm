@@ -125,6 +125,10 @@ const homeRecentlyViewedGradient = ttlMemo(async () => {
   const { recentlyViewedTopColor, recentlyViewedBottomColor } = await getSettingsSection('homeHeader');
   return [recentlyViewedTopColor, recentlyViewedBottomColor];
 }, 15_000);
+const homeHeaderAnimation = ttlMemo(async () => {
+  const { headerAnimation } = await getSettingsSection('homeHeader');
+  return headerAnimation ?? 'NONE';
+}, 15_000);
 const homeCampaigns = ttlMemo(() => listHomeCampaignSections(), 15_000);
 const homePage = ttlMemo(async (categoryId) => {
   const [hero, feed, ads, tabs] = await Promise.all([
@@ -136,7 +140,7 @@ const homePage = ttlMemo(async (categoryId) => {
   ]);
   return { hero, feed, ads, tabs };
 }, 15_000);
-for (const memo of [homeRecentlyViewedGradient, homeForYou, homeTabs, homeBrandTabs, homeLayout, homePage, homeCampaigns]) onCatalogChange(memo.clear);
+for (const memo of [homeRecentlyViewedGradient, homeHeaderAnimation, homeForYou, homeTabs, homeBrandTabs, homeLayout, homePage, homeCampaigns]) onCatalogChange(memo.clear);
 
 export function createRoutes() {
   const root = Router();
@@ -209,7 +213,7 @@ export function createRoutes() {
         data: {
           version: '1',
           generatedAt: new Date().toISOString(),
-          header: { searchPlaceholders: trendingSearches.length ? trendingSearches : ['Search products'], brandTabs, categoryTabs: [await homeForYou(), ...tabs] },
+          header: { searchPlaceholders: trendingSearches.length ? trendingSearches : ['Search products'], animation: await homeHeaderAnimation(), brandTabs, categoryTabs: [await homeForYou(), ...tabs] },
           sections: arrangeHomeSections(built, layout),
         },
       });
@@ -253,7 +257,7 @@ export function createRoutes() {
   root.use('/api/customer/v1/gift-cards', createCustomerGiftCardRouter());
   root.use('/api/customer/v1/referrals', createCustomerReferralRouter());
   root.use('/invite', createReferralInviteRouter());
-  root.use('/api/customer/v1/promotions', createCustomerPromotionRouter({ brandTabs: BRAND_TABS }));
+  root.use('/api/customer/v1/promotions', createCustomerPromotionRouter({ brandTabs: BRAND_TABS, getHeaderAnimation: homeHeaderAnimation }));
   root.use('/api/customer/v1', createCustomerAddressRouter());
   root.use('/api/customer/v1', createCustomerPrivacyRouter());
   root.use('/api/customer/v1', createCustomerWishlistRouter());

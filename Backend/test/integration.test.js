@@ -137,6 +137,7 @@ test('customer auth: OTP signup, login, refresh, password reset and logout', opt
   const secondSession = (await refreshed.json()).data;
   assert.notEqual(secondSession.refreshToken, firstSession.refreshToken);
 
+  assert.equal((await post('/start', { identifier: 'missing@arise.test', purpose: 'LOGIN' })).status, 404);
   assert.equal((await post('/start', { identifier: 'customer@arise.test', purpose: 'SIGNUP', name: 'Duplicate' })).status, 409);
   const login = await start('LOGIN');
   const loggedIn = await post('/verify-otp', { challengeId: login.challengeId, otp: login.devHint.code });

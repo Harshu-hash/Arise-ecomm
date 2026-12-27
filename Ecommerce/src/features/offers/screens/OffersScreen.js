@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Feather';
 import { COLORS } from '../../../constants/colors';
 import { SPACING } from '../../../constants/spacing';
-import { StatusBarManager, TopBrandTabs } from '../../../shared/components';
+import { StatusBarManager, TopBrandTabs, HeaderAnimationOverlay, GlassBackdrop } from '../../../shared/components';
 import FullScreenLoader from '../../../shared/loaders/FullScreenLoader';
 import ErrorState from '../../../shared/ErrorState/ErrorState';
 import OfferThemeSection from '../components/OfferThemeSection';
@@ -43,13 +43,15 @@ const OffersScreen = ({ navigation }) => {
     <View style={styles.container}>
       <StatusBarManager barStyle="light-content" themeColor={COLORS.offerRed} />
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 12) }]}>
+        <HeaderAnimationOverlay theme={data?.headerAnimation ?? 'NONE'} />
         <TopBrandTabs
           tabs={data?.brandTabs || []}
           activeId="value365"
           onSelect={openHome}
         />
         <TouchableOpacity style={styles.search} onPress={() => navigation?.navigate('Search')}>
-          <Icon name="search" size={20} color={COLORS.textPrimary} />
+          <GlassBackdrop tint="dark" />
+          <Icon name="search" size={20} color={COLORS.white} />
           <Text style={styles.searchText}>Search products and offers</Text>
         </TouchableOpacity>
       </View>
@@ -82,19 +84,23 @@ const OffersScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
   emptyText: { textAlign: 'center', color: COLORS.textSecondary, fontSize: 14, marginTop: 60 },
-  header: { backgroundColor: COLORS.offerRed, paddingBottom: SPACING.m },
+  header: { backgroundColor: COLORS.offerRed, paddingBottom: SPACING.m, overflow: 'hidden' },
   search: {
     height: 44,
     marginHorizontal: SPACING.l,
     marginTop: SPACING.m,
     paddingHorizontal: SPACING.l,
     borderRadius: 24,
-    backgroundColor: COLORS.white,
+    backgroundColor: 'transparent',
+    borderWidth: 1.25,
+    borderColor: 'rgba(255, 255, 255, 0.65)',
+    borderTopColor: 'rgba(255, 255, 255, 0.88)',
+    overflow: 'hidden',
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.s,
   },
-  searchText: { color: COLORS.textSecondary, fontSize: 14 },
+  searchText: { color: 'rgba(255, 255, 255, 0.92)', fontSize: 14, fontWeight: '500' },
   content: { paddingBottom: SPACING.xxl },
   hero: { backgroundColor: COLORS.offerRed, alignItems: 'center', padding: SPACING.xl },
   heroTitle: { color: COLORS.white, fontSize: 30, fontWeight: '900' },

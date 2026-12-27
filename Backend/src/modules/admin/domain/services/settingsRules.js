@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { HEADER_ANIMATIONS } from '../constants/platformSettings.js';
 import { paiseSchema } from '../../../../shared/validators/common.js';
 
 const int = (min, max) => z.number().int().min(min).max(max);
@@ -56,8 +57,9 @@ export const SECTION_SCHEMAS = {
 
   homeHeader: z.object({
     forYouColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a colour like #FFCB9D.'),
-    forYouImage: z.union([z.literal(''), z.url().max(500)]),
+    forYouImage: z.union([z.literal(''), z.url().max(500), z.null().transform(() => '')]),
     forYouImageOpacity: z.number().int().min(0).max(100),
+    headerAnimation: z.enum(HEADER_ANIMATIONS).default('NONE'),
     recentlyViewedTopColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a colour like #CFE3FF.'),
     recentlyViewedBottomColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a colour like #FFD9EC.'),
   }).strict(),

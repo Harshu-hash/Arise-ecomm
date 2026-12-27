@@ -24,3 +24,5 @@ export { default as DribbleFlipImage } from './DribbleFlipImage';
 export { default as BottomSheetModal } from './BottomSheetModal';
 export { default as Toast } from './Toast';
 export { default as DiscountBadge } from './DiscountBadge';
+export { default as HeaderAnimationOverlay } from './HeaderAnimationOverlay';
+export { default as GlassBackdrop } from './GlassBackdrop';

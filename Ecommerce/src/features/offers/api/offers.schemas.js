@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { apiEnvelope } from '@features/auth/api/auth.schemas';
+import { HEADER_ANIMATION_IDS } from '@shared/components/headerAnimationThemes';
 
 const promotionItemSchema = z.object({
   id: z.string().min(1),
@@ -38,7 +39,11 @@ const promotionProductSchema = z.object({
 });
 
 export const promotionsResponseSchema = apiEnvelope(
-  z.object({ brandTabs: z.array(z.record(z.unknown())), items: z.array(promotionSchema) }),
+  z.object({
+    brandTabs: z.array(z.record(z.unknown())),
+    headerAnimation: z.enum(HEADER_ANIMATION_IDS).default('NONE'),
+    items: z.array(promotionSchema),
+  }),
 );
 export const promotionResponseSchema = apiEnvelope(
   promotionSchema.extend({ relatedProducts: z.array(promotionProductSchema) }),

@@ -20,9 +20,11 @@ export function createCustomerFlashSaleRouter() {
 }
 
 // Mounted at /api/customer/v1/promotions — live admin campaigns with their approved products.
-export function createCustomerPromotionRouter({ brandTabs = [] } = {}) {
+export function createCustomerPromotionRouter({ brandTabs = [], getHeaderAnimation = () => 'NONE' } = {}) {
   const router = Router();
-  router.get('/', async (_req, res) => sendData(res, { brandTabs, items: await listPromotions() }));
+  router.get('/', async (_req, res) =>
+    sendData(res, { brandTabs, headerAnimation: await getHeaderAnimation(), items: await listPromotions() }),
+  );
   router.get('/:id', validate({ params: idParams }), async (req, res) => sendData(res, await getPromotion(req.params.id)));
   router.get('/:id/products', validate({ params: idParams, query: productsQuery }), async (req, res) =>
     sendData(res, await listPromotionProducts(req.params.id, req.query)),

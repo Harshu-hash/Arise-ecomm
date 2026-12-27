@@ -10,6 +10,8 @@ import {
   CategoryTabStrip,
   AnimatedSearchPlaceholder,
   DribbleFlipImage,
+  HeaderAnimationOverlay,
+  GlassBackdrop,
 } from '../../../shared/components';
 
 const DEFAULT_TOP_PORTION_HEIGHT = 100;
@@ -50,6 +52,7 @@ const LocationSearchHeader = ({
   brandTabs,
   categoryTabs,
   searchPlaceholders,
+  headerAnimation = 'NONE',
 }) => {
   const insets = useSafeAreaInsets();
   const topPaddingValue = Math.max(insets.top, 12);
@@ -161,6 +164,8 @@ const LocationSearchHeader = ({
         ) : null}
       </Animated.View>
 
+      <HeaderAnimationOverlay theme={headerAnimation} style={styles.snowOverlay} />
+
       <View style={{ paddingTop: topPaddingValue }}>
         <Animated.View onLayout={handleTopPortionLayout} style={{ opacity: topPortionOpacity }}>
           <TopBrandTabs tabs={brandTabs} activeId={activeBrandId} onSelect={onBrandSelect} />
@@ -196,10 +201,11 @@ const LocationSearchHeader = ({
 
         <View onLayout={handleRestLayout} style={styles.restBlock}>
           <TouchableOpacity activeOpacity={0.9} onPress={onSearchPress} style={styles.searchBar}>
+            <GlassBackdrop tint="light" />
             <Icon
               name="search"
               size={18}
-              color={COLORS.textSecondary}
+              color={COLORS.textPrimary}
               style={{ marginRight: SPACING.s }}
             />
             <AnimatedSearchPlaceholder
@@ -209,10 +215,10 @@ const LocationSearchHeader = ({
             <Icon
               name="camera"
               size={17}
-              color={COLORS.textSecondary}
+              color={COLORS.textPrimary}
               style={{ marginRight: SPACING.s }}
             />
-            <Icon name="mic" size={17} color={COLORS.textSecondary} />
+            <Icon name="mic" size={17} color={COLORS.textPrimary} />
           </TouchableOpacity>
 
           <CategoryTabStrip
@@ -241,6 +247,9 @@ const styles = StyleSheet.create({
   background: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: '#FFFFFF', // Safe fallback to fill any rendering gaps, matches gradient end
+  },
+  snowOverlay: {
+    bottom: COLLAPSED_BOTTOM_TRIM,
   },
   locationRow: {
     flexDirection: 'row',
@@ -300,10 +309,13 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.white,
+    backgroundColor: 'transparent',
     borderRadius: RADIUS.l,
-    borderWidth: 1.5,
-    borderColor: COLORS.primary,
+    borderWidth: 1.25,
+    borderColor: 'rgba(255, 255, 255, 0.72)',
+    borderTopColor: 'rgba(255, 255, 255, 0.92)',
+    borderBottomColor: 'rgba(186, 230, 253, 0.65)',
+    overflow: 'hidden',
     paddingHorizontal: SPACING.m,
     height: 46,
     marginHorizontal: SPACING.l,
@@ -313,7 +325,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '500',
-    color: COLORS.textSecondary,
+    color: 'rgba(33, 33, 33, 0.78)',
   },
   categoryStrip: {
     marginTop: SPACING.xs,

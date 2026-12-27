@@ -159,6 +159,7 @@ export const customerExperienceFixtureAdapter = async config => {
     return response(config, {
       data: {
         brandTabs: BRAND_TABS.map(({ iconImage, badgeIcon, ...tab }) => tab),
+        headerAnimation: 'NONE',
         items: promotionSeeds.map(promotion),
       },
     });

@@ -1,11 +1,22 @@
 import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
-import { App, Button, Card, ColorPicker, Flex, Input, Skeleton, Slider, Switch, Typography } from 'antd';
+import { App, Button, Card, ColorPicker, Flex, Input, Select, Skeleton, Slider, Switch, Typography } from 'antd';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import ErrorState from '@ui/components/ErrorState';
 import { cmsApi, cmsKeys } from '../api/cms.api';
 import { ImageUpload } from './BannerFormModal';
 
-/** The "For You" tab is not a category, so it has its own card: header colour, and an optional photo shown behind the header. */
+const HEADER_ANIMATION_OPTIONS = [
+  { value: 'NONE', label: 'None (Off)' },
+  { value: 'WINTER', label: 'Winter — Realistic snowfall' },
+  { value: 'HOLI', label: 'Holi — Floating gulal & colour splashes' },
+  { value: 'DIWALI', label: 'Diwali — Rising golden sparkles & lanterns' },
+  { value: 'SPRING', label: 'Spring — Drifting blossom petals' },
+  { value: 'AUTUMN', label: 'Autumn — Falling maple & oak leaves' },
+  { value: 'FESTIVE', label: 'Festive — Confetti & starlight shimmer' },
+  { value: 'MONSOON', label: 'Monsoon — Diagonal rain & mist' },
+];
+
+/** The "For You" tab is not a category, so it has its own card: header colour, animation theme, and an optional photo shown behind the header. */
 function ForYouCard() {
   const { message } = App.useApp();
   const query = useQuery({ queryKey: ['cms', 'forYouTab'], queryFn: cmsApi.forYouTab });
@@ -16,31 +27,40 @@ function ForYouCard() {
   });
   if (query.isLoading) return <Skeleton active paragraph={{ rows: 2 }} />;
   if (query.error) return <ErrorState error={query.error} onRetry={query.refetch} />;
-  const { forYouColor, forYouImage, forYouImageOpacity, recentlyViewedTopColor, recentlyViewedBottomColor } = query.data.data;
-  const current = { forYouColor, forYouImage, forYouImageOpacity, recentlyViewedTopColor, recentlyViewedBottomColor };
+  const { forYouColor, forYouImage, forYouImageOpacity, headerAnimation = 'NONE', recentlyViewedTopColor, recentlyViewedBottomColor } = query.data.data;
   const hex = (c) => c.toHexString().slice(0, 7).toUpperCase();
   return (
-    <Card size="small" title="For You tab" style={{ maxWidth: 520 }}>
+    <Card size="small" title="For You tab & header appearance" style={{ maxWidth: 520 }}>
       <Flex vertical gap={12}>
         <Flex gap={8} align="center">
           <Typography.Text style={{ fontSize: 12, width: 110 }}>Header colour</Typography.Text>
-          <ColorPicker showText value={forYouColor} onChangeComplete={(c) => save.mutate({ ...current, forYouColor: c.toHexString().slice(0, 7).toUpperCase() })} />
+          <ColorPicker showText value={forYouColor} onChangeComplete={(c) => save.mutate({ forYouColor: hex(c) })} />
+        </Flex>
+        <Flex gap={8} align="center">
+          <Typography.Text style={{ fontSize: 12, width: 110 }}>Header animation</Typography.Text>
+          <Select
+            style={{ flex: 1 }}
+            value={headerAnimation}
+            options={HEADER_ANIMATION_OPTIONS}
+            loading={save.isPending}
+            onChange={(value) => save.mutate({ headerAnimation: value })}
+          />
         </Flex>
         <Flex gap={8} align="center">
           <Typography.Text style={{ fontSize: 12, width: 110 }}>Recently viewed rail</Typography.Text>
-          <ColorPicker showText value={recentlyViewedTopColor} onChangeComplete={(c) => save.mutate({ ...current, recentlyViewedTopColor: hex(c) })} />
-          <ColorPicker showText value={recentlyViewedBottomColor} onChangeComplete={(c) => save.mutate({ ...current, recentlyViewedBottomColor: hex(c) })} />
+          <ColorPicker showText value={recentlyViewedTopColor} onChangeComplete={(c) => save.mutate({ recentlyViewedTopColor: hex(c) })} />
+          <ColorPicker showText value={recentlyViewedBottomColor} onChangeComplete={(c) => save.mutate({ recentlyViewedBottomColor: hex(c) })} />
           {/* top and bottom colours of the "Still looking for these?" strip on Home */}
           <div aria-label="Preview" style={{ width: 40, height: 40, borderRadius: 6, background: `linear-gradient(${recentlyViewedTopColor}, ${recentlyViewedBottomColor})`, flexShrink: 0 }} />
         </Flex>
         <Flex gap={8} align="flex-start">
           <Typography.Text style={{ fontSize: 12, width: 110 }}>Background image</Typography.Text>
-          <ImageUpload kind="FREE" removable value={forYouImage || null} onChange={(url) => save.mutate({ ...current, forYouImage: url ?? '' })} />
+          <ImageUpload kind="FREE" removable value={forYouImage || null} onChange={(url) => save.mutate({ forYouImage: url ?? '' })} />
         </Flex>
         {forYouImage ? (
           <Flex gap={8} align="center">
             <Typography.Text style={{ fontSize: 12, width: 110 }}>Image opacity</Typography.Text>
-            <Slider style={{ flex: 1 }} min={0} max={100} defaultValue={forYouImageOpacity} tooltip={{ formatter: (v) => `${v}%` }} onChangeComplete={(v) => save.mutate({ ...current, forYouImageOpacity: v })} />
+            <Slider style={{ flex: 1 }} min={0} max={100} defaultValue={forYouImageOpacity} tooltip={{ formatter: (v) => `${v}%` }} onChangeComplete={(v) => save.mutate({ forYouImageOpacity: v })} />
             {/* live preview of the blend: the colour with the picture on top at the chosen strength */}
             <div aria-label="Preview" style={{ width: 64, height: 40, borderRadius: 6, background: `linear-gradient(${forYouColor}, #FFFFFF)`, position: 'relative', overflow: 'hidden', flexShrink: 0 }}>
               <img src={forYouImage} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: forYouImageOpacity / 100 }} />

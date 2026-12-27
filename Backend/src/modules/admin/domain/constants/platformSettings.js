@@ -1,3 +1,5 @@
+export const HEADER_ANIMATIONS = ['NONE', 'WINTER', 'HOLI', 'DIWALI', 'SPRING', 'AUTUMN', 'FESTIVE', 'MONSOON'];
+
 // Platform settings are ten independently saved sections. These are the defaults served until
 // an admin first saves a section; amounts are integer paise.
 export const SETTINGS_SECTIONS = [
@@ -55,7 +57,7 @@ export const SETTINGS_SECTIONS = [
     id: 'homeHeader',
     label: 'Home header',
     // The colour the app's home header fades from when the "For You" tab is selected.
-    values: { forYouColor: '#FFCB9D', forYouImage: '', forYouImageOpacity: 100, recentlyViewedTopColor: '#CFE3FF', recentlyViewedBottomColor: '#FFD9EC' }, // the last two: the "Still looking for these?" rail's gradient, top to bottom; // forYouImage: a CMS upload shown behind the header, '' for none
+    values: { forYouColor: '#FFCB9D', forYouImage: '', forYouImageOpacity: 100, headerAnimation: 'NONE', recentlyViewedTopColor: '#CFE3FF', recentlyViewedBottomColor: '#FFD9EC' }, // the last two: the "Still looking for these?" rail's gradient, top to bottom; // forYouImage: a CMS upload shown behind the header, '' for none
   },
   {
     id: 'referral',

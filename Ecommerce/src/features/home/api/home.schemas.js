@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import { apiEnvelope } from '@features/auth/api/auth.schemas';
+import { HEADER_ANIMATION_IDS } from '@shared/components/headerAnimationThemes';
 
 const gradientSchema = z.tuple([z.string().min(1), z.string().min(1)]);
 
 const headerSchema = z.object({
   searchPlaceholders: z.array(z.string().min(1)).min(1),
+  animation: z.enum(HEADER_ANIMATION_IDS).default('NONE'),
   brandTabs: z.array(
     z.object({
       id: z.string().min(1),

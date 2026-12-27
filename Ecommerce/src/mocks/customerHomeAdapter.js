@@ -52,6 +52,7 @@ const homeEnvelope = () => ({
     generatedAt: new Date().toISOString(),
     header: {
       searchPlaceholders: SEARCH_PLACEHOLDERS,
+      animation: 'NONE',
       brandTabs: BRAND_TABS.map(({ iconImage, badgeIcon, ...tab }) => tab),
       categoryTabs: CATEGORY_TABS,
     },

@@ -129,3 +129,33 @@ test('uploads: type sniffing, ownership, privacy and traversal', async (t) => {
 
   assert.throws(() => resolveKey('../../etc/passwd'), { code: 'NOT_FOUND' });
 });
+
+test('forYouBody treats forYouImage as optional while still rejecting un-uploaded external URLs', async () => {
+  const { forYouBody } = await import('../src/modules/admin/presentation/cms.routes.js');
+  const { SECTION_SCHEMAS } = await import('../src/modules/admin/domain/services/settingsRules.js');
+  const { env } = await import('../src/config/env.js');
+
+  assert.deepEqual(forYouBody.parse({ forYouColor: '#112233' }), { forYouColor: '#112233' });
+  assert.deepEqual(forYouBody.parse({ forYouImage: null }), { forYouImage: '' });
+  assert.deepEqual(forYouBody.parse({ forYouImage: '' }), { forYouImage: '' });
+  const uploaded = `${env.PUBLIC_ORIGIN}/uploads/cms/header.png`;
+  assert.deepEqual(forYouBody.parse({ forYouImage: uploaded }), { forYouImage: uploaded });
+
+  const bad = forYouBody.safeParse({ forYouImage: 'https://evil.example.com/x.png' });
+  assert.equal(bad.success, false);
+  assert.equal(bad.error.issues[0].message, 'Upload the image first.');
+
+  const merged = SECTION_SCHEMAS.homeHeader.parse({
+    forYouColor: '#FFCB9D',
+    forYouImage: null,
+    forYouImageOpacity: 100,
+    headerAnimation: 'DIWALI',
+    recentlyViewedTopColor: '#CFE3FF',
+    recentlyViewedBottomColor: '#FFD9EC',
+  });
+  assert.equal(merged.forYouImage, '');
+  assert.equal(merged.headerAnimation, 'DIWALI');
+
+  assert.deepEqual(forYouBody.parse({ headerAnimation: 'HOLI' }), { headerAnimation: 'HOLI' });
+  assert.equal(forYouBody.safeParse({ headerAnimation: 'INVALID_THEME' }).success, false);
+});

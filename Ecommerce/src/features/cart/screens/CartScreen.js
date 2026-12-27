@@ -17,7 +17,6 @@ import {
   StatusBarManager,
   PriceBlock,
   RatingBadge,
-  EmptyCartIllustration,
   HorizontalProductRail,
 } from '../../../shared/components';
 import PressableScale from '../../../shared/ui/PressableScale';
@@ -33,6 +32,8 @@ import {
   useUpdateCartItemMutation,
 } from '../api/cart.query';
 import CouponSection, { CouponSheet } from '../components/CouponSection';
+import EmptyCartView from '../components/EmptyCartView';
+import SavedForLaterSection from '../components/SavedForLaterSection';
 import { useGetRelatedProductsQuery } from '@features/product/api/product.query';
 import { useGetAddressesQuery } from '@features/address';
 import { selectIsAuthenticated } from '@features/auth';
@@ -96,6 +97,9 @@ const CartScreen = ({ navigation, route }) => {
       'Could not update the quantity.',
     );
 
+  const handleMoveToCart = id =>
+    runMutation(moveSavedItemToCart(id), 'Could not move this item to cart.');
+
   const mrpTotal = cart?.totals.mrp ?? 0;
   const itemTotal = cart?.totals.subtotal ?? 0;
   const platformFee = cart?.totals.platformFee ?? 0;
@@ -135,20 +139,12 @@ const CartScreen = ({ navigation, route }) => {
         }
       >
         {items.length === 0 ? (
-          <>
-            <View style={styles.emptyPanel}>
-              <EmptyCartIllustration />
-              <Text style={styles.emptyTitle}>Your cart is empty!</Text>
-              <Text style={styles.emptySubtitle}>Looks like you haven't added anything yet.</Text>
-              <PressableScale
-                haptic="medium"
-                onPress={() => navigation && navigation.navigate('MainTabs', { screen: 'Home' })}
-                style={styles.shopNowBtn}
-              >
-                <Text style={styles.shopNowText}>Shop now</Text>
-              </PressableScale>
-            </View>
-          </>
+          <EmptyCartView
+            navigation={navigation}
+            isAuthenticated={isAuthenticated}
+            savedForLater={savedForLater}
+            onMoveToCart={handleMoveToCart}
+          />
         ) : (
           <>
             <View style={styles.deliverRow}>
@@ -299,38 +295,11 @@ const CartScreen = ({ navigation, route }) => {
               </View>
             ))}
 
-            {savedForLater.length > 0 && (
-              <View style={styles.savedWrapper}>
-                <Text style={styles.savedTitle}>Saved for later ({savedForLater.length})</Text>
-                {savedForLater.map(item => (
-                  <View key={item.id} style={styles.savedRow}>
-                    <Image
-                      source={{ uri: item.image }}
-                      style={styles.savedImage}
-                      resizeMode="cover"
-                    />
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.savedName} numberOfLines={2}>
-                        {item.name}
-                      </Text>
-                      <PriceBlock price={item.price} mrp={item.mrp} style={{ marginTop: 4 }} />
-                    </View>
-                    <PressableScale
-                      haptic="light"
-                      onPress={() =>
-                        runMutation(
-                          moveSavedItemToCart(item.id),
-                          'Could not move this item to cart.',
-                        )
-                      }
-                      style={styles.moveToCartBtn}
-                    >
-                      <Text style={styles.moveToCartText}>Move to cart</Text>
-                    </PressableScale>
-                  </View>
-                ))}
-              </View>
-            )}
+            <SavedForLaterSection
+              items={savedForLater}
+              onMoveToCart={handleMoveToCart}
+              style={styles.savedSection}
+            />
 
             <View style={{ marginHorizontal: SPACING.l }}>
               <CouponSection onOpen={() => setCouponSheetOpen(true)} />
@@ -456,41 +425,6 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingTop: SPACING.m,
     paddingBottom: 150,
-  },
-  emptyPanel: {
-    backgroundColor: COLORS.white,
-    alignItems: 'center',
-    paddingVertical: SPACING.xxxl,
-    marginHorizontal: SPACING.l,
-    borderRadius: RADIUS.l,
-    shadowColor: COLORS.black,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 1,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-    marginTop: SPACING.l,
-  },
-  emptySubtitle: {
-    fontSize: 13,
-    color: COLORS.textSecondary,
-    marginTop: 4,
-    marginBottom: SPACING.l,
-  },
-  shopNowBtn: {
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: SPACING.xl,
-    paddingVertical: SPACING.s + 2,
-    borderRadius: RADIUS.round,
-  },
-  shopNowText: {
-    color: COLORS.white,
-    fontWeight: '700',
-    fontSize: 14,
   },
   suggestedWrapper: {
     marginTop: SPACING.xl,
@@ -704,53 +638,9 @@ const styles = StyleSheet.create({
     height: 28,
     backgroundColor: COLORS.cardBorder,
   },
-  savedWrapper: {
-    backgroundColor: COLORS.white,
-    borderRadius: RADIUS.l,
-    marginHorizontal: SPACING.l,
-    padding: SPACING.l,
+  savedSection: {
+    marginTop: 0,
     marginBottom: SPACING.m,
-    shadowColor: COLORS.black,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 1,
-  },
-  savedTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-    marginBottom: SPACING.m,
-  },
-  savedRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.m,
-    paddingVertical: SPACING.s,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.cardBorder,
-  },
-  savedImage: {
-    width: 56,
-    height: 56,
-    borderRadius: RADIUS.s,
-    backgroundColor: COLORS.mutedBg,
-  },
-  savedName: {
-    fontSize: 12.5,
-    color: COLORS.textPrimary,
-  },
-  moveToCartBtn: {
-    borderWidth: 1,
-    borderColor: COLORS.primary,
-    borderRadius: RADIUS.round,
-    paddingHorizontal: SPACING.m,
-    paddingVertical: 6,
-  },
-  moveToCartText: {
-    color: COLORS.primary,
-    fontWeight: '700',
-    fontSize: 11.5,
   },
   priceDetailsCard: {
     backgroundColor: COLORS.white,

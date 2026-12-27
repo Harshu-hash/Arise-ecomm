@@ -33,6 +33,12 @@ const accountExists = ({ kind }) =>
     'CUSTOMER_EXISTS',
     `An account already exists for this ${kind === 'phone' ? 'mobile number' : 'email address'}.`,
   );
+const accountNotFound = ({ kind }) =>
+  new AppError({
+    code: 'CUSTOMER_NOT_FOUND',
+    status: 404,
+    message: `No account found for this ${kind === 'phone' ? 'mobile number' : 'email address'}. Please sign up first.`,
+  });
 export const makeOtp = (kind) => (kind === 'phone' && env.SMS_OTP_MOCK ? env.SMS_OTP_MOCK_CODE : String(randomInt(1000, 10_000)));
 const purposeOf = (stage) => Object.entries(STAGES).find(([, value]) => value === stage)?.[0];
 const mask = ({ kind, value }) =>
@@ -93,6 +99,10 @@ export async function startCustomerAuth({ identifier, purpose, name, referralCod
   const target = normaliseIdentifier(identifier);
   const user = await User.findOne(userFilter(target));
   if (purpose === 'SIGNUP' && user) throw accountExists(target);
+  if (purpose !== 'SIGNUP') {
+    if (!user) throw accountNotFound(target);
+    assertCustomerIsActive(user);
+  }
   const code = purpose === 'SIGNUP' ? await checkSignupCode(referralCode) : null; // a wrong code is fixed now, not after the OTP
   return createChallenge({ target, purpose, name, userId: user?._id, referralCode: code });
 }

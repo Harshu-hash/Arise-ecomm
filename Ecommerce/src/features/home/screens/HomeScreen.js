@@ -265,6 +265,7 @@ const HomeScreen = ({ navigation }) => {
         brandTabs={data.header.brandTabs}
         categoryTabs={data.header.categoryTabs}
         searchPlaceholders={data.header.searchPlaceholders}
+        headerAnimation={data.header.animation}
       />
 
       <AddressSelectSheet
